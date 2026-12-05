@@ -580,7 +580,7 @@ if(CLOSE.has(a)&&S.addOpen){S._pend=a;setTimeout(()=>{if(S._pend===a&&S.addOpen)
 if(a==='tab'){const g=GRP.find(x=>x.k===v);S.tab=v;S.view=S.lp[v]||gpages(g)[0][0]}
 else if(a==='ptab'){S.view=v;S.tab=PG[v];S.lp[S.tab]=v}else if(a==='go'){goPage(v)}
 else if(a==='tt'){const t=S.tasks.find(q=>q.id===v);if(t){if(!t.s&&t.rep)fb(FB.upd('tasks',t.id,{due:nextDue(t)}));else fb(FB.upd('tasks',t.id,{s:t.s?0:1}))}S.keep=1}
-else if(a==='bp'){const x=S.bills.find(q=>String(q.id)===v);if(x){const k='pm.m'+TDY().slice(0,7).replace('-','');fb(FB.upd('bills',x.id,{[k]:!paidNow(x)}))}S.keep=1}else if(a==='tf')S.tf=v;else if(a==='kid')S.kid=+v;else if(a==='kp')S.kp=v;else if(a==='km'){const x=K[S.kid].ms[i];x[2]^=1;if(x[2]&&!isISO(x[1]))x[1]=TDY()}
+else if(a==='bp'){const x=S.bills.find(q=>String(q.id)===v);if(x)fb(FB.billPay(x.id,'pm.'+pkey(),'px.'+pkey(),!paidNow(x),beid(x),bexp(x)));S.keep=1}else if(a==='tf')S.tf=v;else if(a==='kid')S.kid=+v;else if(a==='kp')S.kp=v;else if(a==='km'){const x=K[S.kid].ms[i];x[2]^=1;if(x[2]&&!isISO(x[1]))x[1]=TDY()}
 else if(a==='kdel'){const t=b.dataset.t,k=K[S.kid],L={Milestones:k.ms,Achievements:k.ac,Keepsakes:k.ks,Memories:k.mm,Schedule:k.sch,Fees:k.fees,School:curSchool().items,Carers:CR}[t];if(L&&L[+v]!==undefined)L.splice(+v,1);document.getElementById('sh').innerHTML='';S._sh=0;S.keep=1}
 else if(a==='kview'){if(mv){mv=false;return}const a2=K[S.kid].ks[+v];if(!a2)return;document.getElementById('sh').innerHTML='<div class="sheet"><div><div style="font-size:64px;text-align:center">'+a2[0]+'</div><h2 style="margin:8px 0 2px;text-align:center">'+esc(a2[1])+'</h2><p class="m" style="text-align:center">'+fmtD(a2[2])+'</p><div class="r"><button class="btn o" data-a="close">Close</button><button class="btn" style="background:#c0553f" data-a="kdel" data-t="Keepsakes" data-v="'+v+'">Delete</button></div></div></div>';return}else if(a==='kf')K[S.kid].fees[i][2]^=1;else if(a==='cf')CR[i].p^=1;else if(a==='cp'){try{navigator.clipboard.writeText(CR[i].ph)}catch(e){}b.textContent='Copied ✓';return}
 else if(a==='nudge'){b.textContent='Sent ✓';return}
@@ -595,7 +595,7 @@ else if(a==='xadd'){const f=S.form,amt=parseFloat(f.amt);if(!(amt>0)||!f.date)re
 const data={amt:amt,cat:f.cat,date:f.date,note:f.note.trim(),who:f.who||S.me};if(S.xe){fb(FB.upd('expenses',S.xe,data));S.xe=null}else fb(FB.add('expenses',Object.assign({by:S.me},data)));
 const d=new Date(f.date+'T00:00');S.my=d.getFullYear();S.mm=d.getMonth();S.form.amt='';S.form.note='';S.form.cat='Food';S.form._t=0;S.keep=1}
 else if(a==='badd'){const f=S.bf,am=parseFloat(f.a),dy=parseInt(f.d,10);if(!f.n.trim()||!(am>0)||!(dy>=1&&dy<=31))return;if(!f._t){const g=catGuess(f.n);if(g)f.c=g}
-const data={n:f.n.trim(),a:am,c:f.c,d:dy,end:f.end||''};if(S.be){fb(FB.upd('bills',S.be,data));S.be=null}else fb(FB.add('bills',Object.assign({pm:{},by:S.me},data)));
+const data={n:f.n.trim(),a:am,c:f.c,d:dy,end:f.end||''};if(S.be){const bb=S.bills.find(q=>q.id===S.be);fb(FB.upd('bills',S.be,data));if(bb&&paidNow(bb)&&S.exp.some(e=>e.id===beid(bb)))fb(FB.upd('expenses',beid(bb),{amt:am,cat:f.c,note:f.n.trim()}));S.be=null}else fb(FB.add('bills',Object.assign({pm:{},by:S.me},data)));
 S.bf=bform();S.keep=1}
 else if(a==='bedit'){const x=S.bills.find(q=>String(q.id)===v);if(x){S.addOpen=true;S.be=x.id;S.bf={n:x.n,a:String(x.a),c:x.c,d:String(x.d),end:x.end,_t:1}}}
 else if(a==='bcancel'){S.be=null;S.bf=bform()}
@@ -722,13 +722,17 @@ document.documentElement.lang=S.lang;document.getElementById('lg').textContent='
 new MutationObserver(()=>{if(S.lang==='ms')tr(document.body)}).observe(document.body,{childList:true,subtree:true});
 loadPrefs();applyPrefs();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(S.mode==='auto')applyPrefs()});
 const ALLOWED=['nurizzna@gmail.com','adibmizmardaud@gmail.com'];
-Object.assign(S,{me:'',user:{name:'',photo:''},prof:{},tl:0,te:null});S.tasks=[];S.bills=[];S.exp=[];S.sg=[];
+Object.assign(S,{me:'',user:{name:'',photo:''},prof:{},tl:0,te:null});S.tasks=[];S.bills=[];S.exp=[];S.sg=[];S._syn={};
 
 const firstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
 function partner(){return ALLOWED.find(e=>e!==S.me)||ALLOWED[0]}
 function nm(e){const p=S.prof[e];return (p&&p.name)||(e===S.me?'Me':'Partner')}
 function avatar(e,i){const p=S.prof[e]||{},n=String(p.name||'?').trim(),ini=(n[0]||'?').toUpperCase();return p.photo?'<img class="av" referrerpolicy="no-referrer" src="'+esc(p.photo)+'" alt="" style="width:36px;height:36px;object-fit:cover;background:var(--ln)">':'<span class="av '+(i?'b':'a')+'">'+esc(ini)+'</span>'}
 const COLMAP={sg:'goals'};
+const pkey=()=>'m'+TDY().slice(0,7).replace('-','');
+const beid=b=>'bill_'+b.id+'_'+pkey();
+const bexp=b=>({amt:b.a,cat:b.c,date:TDY(),note:b.n,who:S.me,by:S.me,bill:b.id,fromBill:true});
+function syncBills(){if(!S.bll||!S.exl||!S.me)return;S.bills.forEach(b=>{if(b.end&&b.end<TDY().slice(0,7))return;const k=b.id+pkey();if(paidNow(b)&&!(b.px&&b.px[pkey()])&&!S._syn[k]){S._syn[k]=1;fb(FB.billExp(b.id,'px.'+pkey(),beid(b),bexp(b)))}})}
 function paidNow(b){return !!(b&&b.pm&&b.pm['m'+TDY().slice(0,7).replace('-','')])}
 function paidCount(){const B=S.bills.filter(b=>!b.end||b.end>=TDY().slice(0,7));return B.filter(paidNow).length+' / '+B.length}
 function whoOpts(w){return [S.me,partner()].map(e=>'<option value="'+e+'"'+((w||S.me)===e?' selected':'')+'>'+esc(nm(e))+'</option>').join('')}
@@ -741,8 +745,8 @@ function showLogin(msg,btn,out){const l=document.getElementById('login');l.style
 function subscribeAll(){
 FB.sub('tasks',l=>{S.tasks=l;S.tl=1;redraw()},e=>showToast('Could not load tasks: '+(e.code||e.message)));
 FB.sub('profiles',l=>{S.prof={};l.forEach(p=>S.prof[p.id]=p);if(!S.prof[S.me]){fb(FB.set('profiles/'+S.me,{name:firstName(S.user.name)||S.me.split('@')[0],photo:S.user.photo||'',email:S.me}))}redraw()},e=>showToast('Could not load profiles: '+(e.code||e.message)));
-FB.sub('bills',l=>{S.bills=l;redraw()},e=>showToast('Could not load bills: '+(e.code||e.message)));
-FB.sub('expenses',l=>{S.exp=l;redraw()},e=>showToast('Could not load expenses: '+(e.code||e.message)));
+FB.sub('bills',l=>{S.bills=l;S.bll=1;syncBills();redraw()},e=>showToast('Could not load bills: '+(e.code||e.message)));
+FB.sub('expenses',l=>{S.exp=l;S.exl=1;syncBills();redraw()},e=>showToast('Could not load expenses: '+(e.code||e.message)));
 FB.sub('goals',l=>{S.sg=l;redraw()},e=>showToast('Could not load goals: '+(e.code||e.message)));
 FB.subDoc('config/couple',d=>{if(d&&d.tg)S.tg=Object.assign({d:'',mode:'wedding'},d.tg);redraw()},e=>{});}
 function startApp(){if(S._started)return;S._started=1;
@@ -757,7 +761,7 @@ draw();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,addDoc,updateDoc,deleteDoc,setDoc,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,addDoc,updateDoc,deleteDoc,setDoc,serverTimestamp,increment,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBe1zIkmNGoi9ZvpjNyiovrsButYfDVPxU",authDomain:"the-two-of-us-1d35b.firebaseapp.com",projectId:"the-two-of-us-1d35b",storageBucket:"the-two-of-us-1d35b.firebasestorage.app",messagingSenderId:"634862688944",appId:"1:634862688944:web:159fbe8e7ee9a6b1b43975"});
 const auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -773,6 +777,8 @@ window.FB={
  upd:(col,id,data)=>updateDoc(doc(db,col,id),data),
  del:(col,id)=>deleteDoc(doc(db,col,id)),
  inc:(col,id,field,n)=>updateDoc(doc(db,col,id),{[field]:increment(n)}),
+ billPay:(id,pm,px,on,eid,ed)=>{const b=writeBatch(db);b.update(doc(db,'bills',id),{[pm]:on,[px]:on});if(on)b.set(doc(db,'expenses',eid),{...ed,at:serverTimestamp()},{merge:true});else b.delete(doc(db,'expenses',eid));return b.commit()},
+ billExp:(id,px,eid,ed)=>{const b=writeBatch(db);b.update(doc(db,'bills',id),{[px]:true});b.set(doc(db,'expenses',eid),{...ed,at:serverTimestamp()},{merge:true});return b.commit()},
  set:(path,data)=>setDoc(doc(db,path),data,{merge:true})
 };
 window.dispatchEvent(new Event("fb-ready"));
