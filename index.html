@@ -97,7 +97,7 @@ const V={
 home(){const td=S.tasks.filter(t=>!t.s&&taskG(t)!=='c').sort((p,q)=>String(p.due).localeCompare(String(q.due))),ok=isISO(S.tg.d);
 return '<div class="card" style="display:flex;gap:10px;box-shadow:none;background:none;border:0;padding:0;margin-bottom:10px"><input id="hs" placeholder="Search everything" value="'+esc(S.q||'')+'" style="margin:0"></div><div id="sres">'+searchHTML()+'</div>'+
 '<div class="card hero"><div>'+avatar(S.me,0)+avatar(partner(),1)+'</div>'+(ok?'<div class="n">'+tgN().toLocaleString()+'</div><div>'+(S.tg.mode==='wedding'?'days married 💍':'days together 💛')+'</div><div style="opacity:.85;font-size:13px;margin-top:2px">'+tgYM()+'</div>':'<div class="n" style="font-size:34px">💛</div><div>Set our date in Settings</div>')+'</div>'+
-'<div class="card"><h2>Today</h2>'+(!S.tl?'<p class="m">Loading…</p>':td.length?td.map(taskRow).join(''):'<p class="m">Nothing due today. Enjoy! 💛</p>')+'</div>'+
+cdCard()+'<div class="card"><h2>Today</h2>'+(!S.tl?'<p class="m">Loading…</p>':td.length?td.map(taskRow).join(''):'<p class="m">Nothing due today. Enjoy! 💛</p>')+'</div>'+
 '<div class="grid"><div class="card" data-a="go" data-v="expenses" style="cursor:pointer"><span class="m">Spent this month</span><br><b>'+rm(monthTotal())+'</b></div><div class="card" data-a="go" data-v="bills" style="cursor:pointer"><span class="m">Bills paid</span><br><b>'+paidCount()+'</b></div></div>'+
 '<p class="m" style="text-align:center;margin-top:14px">👈 Swipe left or right to move between sections</p>'},
 tasks(){const f=S.tf,me=S.me,L=S.tasks.filter(t=>f==='All'||(f==='Mine'?t.w===me:t.w!==me));
@@ -130,7 +130,7 @@ return '<h1>Expenses</h1>'+
 '<div class="m" style="margin:2px 0 4px">Paid by</div><select data-f="who">'+whoOpts(f.who)+'</select>'+
 '<button class="btn" style="width:100%" data-a="xadd">'+(S.xe?'Save changes':'Add expense')+'</button>'+(S.xe?'<button class="btn o" style="width:100%;margin-top:8px" data-a="xcancel">Cancel edit</button>':'')+'</div>')+
 '<div class="card"><h2>By category</h2>'+(ents.length?xdonut(ents,tot)+ents.map(a=>'<div class="xr'+(S.sel===a[0]?' on':'')+'" data-a="pc" data-v="'+a[0]+'">'+bd(a[0])+'<div class="g"><b>'+xn(a[0])+'</b><div class="bar"><i style="width:'+(a[1]/tot*100)+'%;background:'+XM[a[0]][2]+'"></i></div></div><div style="text-align:right"><b style="font-size:15px">'+rm(a[1])+'</b><div class="m">'+Math.round(a[1]/tot*100)+'%</div></div></div>').join(''):'<p class="m">No expenses this month.</p>')+detail+'</div>'},
-chat(){return '<div class="chat"><div style="display:flex;align-items:center;gap:10px"><button class="back" data-a="go" data-v="home" style="padding:0">‹</button>'+av('H')+'<div><b>Haziq</b><div class="m">last seen 9:16</div></div></div><div class="msgs" id="ms"><span class="day">Today</span>'+S.chat.map(m=>'<div class="b'+(m[0]==='me'?' me':'')+'">'+m[1]+'<small>'+m[2]+(m[0]==='me'?' ✓✓':'')+'</small></div>').join('')+'</div><div class="send"><button class="btn o" style="width:46px;padding:0" aria-label="Camera">📷</button><input id="ci" placeholder="Message"><button class="btn" data-a="send" aria-label="Send">➤</button></div></div>'},
+chat(){const P=partner();return '<div class="chat"><div style="display:flex;align-items:center;gap:10px"><button class="back" data-a="go" data-v="home" style="padding:0">‹</button>'+avatar(P,1)+'<div style="flex:1;min-width:0"><b>'+esc(nm(P))+'</b><div class="m" id="seen">'+seenText()+'</div></div><button class="pill" data-a="csearch" style="padding:6px 12px" aria-label="Search">🔍</button></div>'+(S.csb?'<input id="cq" placeholder="Search messages" value="'+esc(S.cq||'')+'" style="margin:8px 0 0">':'')+'<div id="pinb">'+pinBar()+'</div><div class="msgs" id="ms">'+chatMsgs()+'</div><div class="send"><label class="btn o" for="cf" style="width:46px;padding:0;display:grid;place-items:center;cursor:pointer" aria-label="Photo">📷</label><input id="cf" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"><input id="ci" placeholder="Message"><button class="btn" data-a="send" aria-label="Send">➤</button></div></div>'},
 kids(){const k=K[S.kid],p=S.kp,tile=a=>'<div class="card" style="margin:0;text-align:center"><div style="font-size:34px">'+a[0]+'</div><b style="font-size:14px">'+a[1]+'</b><div class="m">'+a[2]+'</div></div>',
 ico=a=>'<span style="font-size:24px;width:44px;height:44px;border-radius:14px;background:var(--ln);display:grid;place-items:center;flex:none">'+a+'</span>',
 B={Milestones:'<div class="card"><h2>'+k.n+'’s milestones</h2><span class="m">'+k.ms.filter(x=>x[2]).length+'/'+k.ms.length+' recorded</span>'+k.ms.map((x,i)=>kswr('Milestones',i,'<button class="chk'+(x[2]?' on':'')+'" data-a="km" data-i="'+i+'">'+(x[2]?'✓':'')+'</button>'+ico(x[3]||autoIc(x[0],'ms'))+'<div class="g"><b>'+esc(x[0])+'</b><span class="m">'+(x[2]?fmtD(x[1]):'Not yet · tick when it happens')+'</span></div>','row'+(x[2]?' done':''))).join('')+'</div>',
@@ -178,7 +178,7 @@ mEv=S.ev.filter(e=>e.y?+e.d.slice(5,7)===m+1:e.d.startsWith(key)).map(e=>({e:e,d
 return '<h1>Calendar</h1><div class="card"><div class="row" style="border:0;padding:0 0 8px;justify-content:space-between"><button class="pill" data-a="cprev" aria-label="Previous">‹</button><b>'+new Date(y,m,1).toLocaleString(loc,{month:'long',year:'numeric'})+'</b><button class="pill" data-a="cnext" aria-label="Next">›</button></div>'+
 '<div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<span class="m" style="font-size:12px">'+d+'</span>').join('')+cells+'</div></div>'+
 '<div class="card"><h2>'+dl(S.cd)+'</h2>'+(dayEv.length?dayEv.map(e=>evRow(e,'')).join(''):'<p class="m">No events on this day.</p>')+'</div>'+
-remCard()+''+AF('<div class="card"><h2>Add event</h2><div style="height:8px"></div>'+inp('c_t','Event title')+'<div style="height:8px"></div>'+r2('<input data-h="c_d" type="date" value="'+esc(S.h.c_d||S.cd)+'" style="margin:0">',inp('c_tm','','time'))+inp('c_p','Place (optional)')+'<div class="m" style="margin:10px 0 6px">Remind me</div>'+r2(sel('c_r',RLO,''),sel('c_w',[['both','Both of us'],['me','Only me'],['partner','Only Haziq']],'both'))+'<div class="m" style="margin:10px 0 6px">Icon</div><div class="pills" style="margin:0 -16px 4px">'+[''].concat(EVI).map(e=>'<button class="pill'+((S.h.c_i||'')===e?' on':'')+'" data-a="cic" data-v="'+e+'" style="padding:8px 12px">'+(e||'Auto')+'</button>').join('')+'</div><div class="chips" style="margin:10px 0 0"><button type="button" class="chip" data-a="cyr" style="'+(S.h.c_y?'background:var(--ac2);border-color:var(--ac)':'')+'">🔁 Repeat yearly</button><button type="button" class="chip" data-a="ccd" style="'+(S.h.c_cd?'background:var(--ac2);border-color:var(--ac)':'')+'">⏳ Show countdown on Home</button></div><button class="btn" style="width:100%;margin-top:10px" data-a="cadd">Add event</button></div>')+
+remCard()+''+AF('<div class="card"><h2>Add event</h2><div style="height:8px"></div>'+inp('c_t','Event title')+'<div style="height:8px"></div>'+r2('<input data-h="c_d" type="date" value="'+esc(S.h.c_d||S.cd)+'" style="margin:0">',inp('c_tm','','time'))+inp('c_p','Place (optional)')+'<div class="m" style="margin:10px 0 6px">Remind me</div>'+r2(sel('c_r',RLO,''),sel('c_w',[['both','Both of us'],[S.me,'Only me'],[partner(),'Only '+esc(nm(partner()))]],'both'))+'<div class="m" style="margin:10px 0 6px">Icon</div><div class="pills" style="margin:0 -16px 4px">'+[''].concat(EVI).map(e=>'<button class="pill'+((S.h.c_i||'')===e?' on':'')+'" data-a="cic" data-v="'+e+'" style="padding:8px 12px">'+(e||'Auto')+'</button>').join('')+'</div><div class="chips" style="margin:10px 0 0"><button type="button" class="chip" data-a="cyr" style="'+(S.h.c_y?'background:var(--ac2);border-color:var(--ac)':'')+'">🔁 Repeat yearly</button><button type="button" class="chip" data-a="ccd" style="'+(S.h.c_cd?'background:var(--ac2);border-color:var(--ac)':'')+'">⏳ Show countdown on Home</button></div><button class="btn" style="width:100%;margin-top:10px" data-a="cadd">Add event</button></div>')+
 '<div class="card"><h2>This month</h2>'+(mEv.length?mEv.map(x=>evRow(x.e,dl(x.d))).join(''):'<p class="m">No events this month.</p>')+'</div>'},
 save(){return '<h1>Savings</h1>'+(S.sg.length?'':'<div class="card"><p class="m">No savings goals yet. Tap + to add one.</p></div>')+S.sg.map(g=>'<div class="card" style="padding:0;overflow:hidden">'+swr(g.id,'sg','<div style="width:100%"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:18px"><span>'+(g.ic||autoIc(g.n,'goal'))+'</span> <span>'+esc(g.n)+'</span></h2><b>'+Math.round(g.s/g.t*100)+'%</b></div><span class="m">'+rm(g.s)+' of '+rm(g.t)+(g.d?' · Target '+fmtM(g.d):'')+'</span><div class="bar"><i style="width:'+Math.min(100,g.s/g.t*100)+'%"></i></div><button class="btn" style="padding:8px 16px" data-a="sadd" data-v="'+g.id+'">+ Add savings</button></div>','','padding:16px')+'</div>').join('')+
 ''+AF('<div class="card"><h2>New goal</h2><div style="height:8px"></div>'+inp('s_n','Goal name')+'<div style="height:8px"></div>'+r2(inp('s_t','Target amount (RM)','number'),inp('s_d','Target date (optional)','month'))+'<button class="btn" style="width:100%" data-a="sgadd">Add goal</button></div>')},
@@ -220,9 +220,9 @@ navDraw();
 const ms=document.getElementById('ms');if(ms)ms.scrollTop=ms.scrollHeight;if(S.slide){m.style.animation='none';void m.offsetWidth;m.style.animation=(S.slide>0?'slR':'slL')+' .25s ease';S.slide=0}
 if(S._pv!==S.view){if(S.addOpen)resetEdits();S.addOpen=false;S._pv=S.view}
 {const sh=document.getElementById('sh'),ab=document.getElementById('addbar'),ol=document.querySelector&&document.querySelector('.addsheet'),st=ol?ol.scrollTop:0;
-if(AFH&&S.addOpen){sh.innerHTML='<div class="sheet" data-a="addbg"><div class="addsheet"><div style="display:flex;justify-content:flex-end;margin-bottom:6px"><button class="pill" data-a="addclose">Close</button></div>'+AFH+'</div></div>';S._sh=1;const nw=document.querySelector&&document.querySelector('.addsheet');if(nw)nw.scrollTop=st}else if(S._sh){sh.innerHTML='';S._sh=0}
+if(AFH&&S.addOpen){sh.innerHTML='<div class="sheet" data-a="addbg"><div class="addsheet"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="m"><b>'+(S.ge?'✏️ Editing':'')+'</b></span><button class="pill" data-a="addclose">Close</button></div>'+editLabel(AFH)+'</div></div>';S._sh=1;const nw=document.querySelector&&document.querySelector('.addsheet');if(nw)nw.scrollTop=st}else if(S._sh){sh.innerHTML='';S._sh=0}
 if(ab)ab.innerHTML=(AFH&&!S.addOpen)?'<button class="addbar" data-a="addopen" aria-label="Add new">+</button>':''}
-if(S.view==='settings')thumbs();if(!S.keep)window.scrollTo(0,0);S.keep=0}
+if(S.view==='chat')markRead();if(S.view==='settings')thumbs();if(!S.keep)window.scrollTo(0,0);S.keep=0}
 const PAL={
 peach:{n:'Peach & Matcha',s:['#f4a67f','#cf8da0','#7a9a5b'],l:{ac:'#7a9a5b',btn:'#4f6b3a',bg:'#fff6ef',g1:'#ffd9c2',g2:'#f6d3dc',pink:'#cf8da0',peach:'#f4a67f'},d:{ac:'#b5cc94',btn:'#6b8a52'}},
 rose:{n:'Dusty Pink',s:['#f4b0a0','#c98b9b','#a8697b'],l:{ac:'#c98b9b',btn:'#9a5c6d',bg:'#fff4f4',g1:'#f7d6dd',g2:'#fde3d3',pink:'#c98b9b',peach:'#f4b0a0'},d:{ac:'#e0a3b3',btn:'#b8788a'}},
@@ -430,7 +430,7 @@ function dayIdx(d){return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(St
 function taskG(t){const n=dayDiff(t.due);return n<0?'o':n===0?'t':'c'}
 function taskD(t){let s;if(t.s)s=t.due?fmtD(t.due,1):'';else{const n=dayDiff(t.due);s=n<0?'Overdue · '+(-n)+(n===-1?' day':' days'):n===0?'Today':n===1?'Tomorrow':fmtD(t.due,1)}return s+(t.rep?' · 🔁 '+t.rep:'')}
 function showToast(m){const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.style.display='block';clearTimeout(S._tt);S._tt=setTimeout(()=>{t.style.display='none'},2400)}
-const GRP=[{k:'home',l:'Home',ic:'home',pages:[['home','Home']]},{k:'tasks',l:'Tasks',ic:'tasks',pages:[['tasks','Tasks']]},{k:'money',l:'Money',ic:'expenses',pages:[['bills','Bills'],['expenses','Expenses'],['save','Savings']]},{k:'house',l:'House',ic:'recipes',pages:[['restock','Restock'],['meals','Meals'],['recipes','Recipes'],['notes','Notes'],['contacts','Contacts']]},{k:'us',l:'Us',ic:'wish',pages:[['wish','Wishlist'],['love','Love notes'],['memories','Memories']]}];
+const GRP=[{k:'home',l:'Home',ic:'home',pages:[['home','Home']]},{k:'tasks',l:'Tasks',ic:'tasks',pages:[['tasks','Tasks']]},{k:'calendar',l:'Calendar',ic:'calendar',pages:[['calendar','Calendar'],['expiry','Expiry']]},{k:'chat',l:'Chat',ic:'chat',pages:[['chat','Chat']]},{k:'money',l:'Money',ic:'expenses',pages:[['bills','Bills'],['expenses','Expenses'],['save','Savings']]},{k:'house',l:'House',ic:'recipes',pages:[['restock','Restock'],['meals','Meals'],['recipes','Recipes'],['notes','Notes'],['contacts','Contacts']]},{k:'us',l:'Us',ic:'wish',pages:[['wish','Wishlist'],['love','Love notes'],['memories','Memories']]}];
 const NAVD={},GIC={},PG={},NAVK=GRP.map(g=>g.k),ALI={kids:'k_ms'};GRP.forEach(g=>{NAVD[g.k]=[g.l];GIC[g.k]=g.ic;g.pages.forEach(p=>PG[p[0]]=g.k)});
 function goPage(v){const p=ALI[v]||v;S.view=p;S.tab=PG[p]||'';if(PG[p])S.lp[PG[p]]=p;S.q=''}
 const tt=x=>S.lang==='ms'?T(x):x,RC={Kitchen:'🍳',Kids:'🧸',Household:'🧴',Other:'📦'},WC={Travel:'✈️',Food:'🍜',Shopping:'🛍️',Plans:'📅'};
@@ -448,7 +448,7 @@ ta=(k,ph)=>'<textarea data-h="'+k+'" placeholder="'+ph+'" rows="3" style="width:
 r2=(a,b)=>'<div class="row" style="border:0;padding:0 0 8px">'+a+b+'</div>',
 bdg=e=>'<span style="flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:var(--ln)">'+e+'</span>',
 tick=(k,x)=>'<button class="chk'+(x.done?' on':'')+'" data-a="gtick" data-k="'+k+'" data-v="'+x.id+'">'+(x.done?'✓':'')+'</button>',
-swr=(id,k,inner,cls,st)=>'<div class="sxw"><button class="sxb" style="right:0;background:#c0553f" data-a="gdel" data-k="'+k+'" data-v="'+id+'">Delete</button><div class="sx '+(cls===undefined?'row':cls)+'" style="border:0;'+(st||'')+'">'+inner+'</div></div>',
+swr=(id,k,inner,cls,st)=>'<div class="sxw">'+(EDK[k]?'<button class="sxb" style="right:72px;background:#e0a458" data-a="gedit" data-k="'+k+'" data-v="'+id+'">Edit</button>':'')+'<button class="sxb" style="right:0;background:#c0553f" data-a="gdel" data-k="'+k+'" data-v="'+id+'">Delete</button><div class="sx '+(cls===undefined?'row':cls)+'" style="border:0;'+(st||'')+'">'+inner+'</div></div>',
 pills=(k,list,cur)=>'<div class="pills">'+list.map(c=>'<button class="pill'+(cur===c?' on':'')+'" data-a="'+k+'" data-v="'+c+'">'+c+'</button>').join('')+'</div>';
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.h;if(k)S.h[k]=e.target.value});
 document.addEventListener('change',e=>{const t=e.target;if(t.id!=='mf'||!t.files||!t.files[0])return;const f=t.files[0],cap=(S.h.m_t||'').trim()||'New memory',dd=S.h.m_d||TDY(),mic=autoIc(S.h.m_t||'','mem');shrinkImg(f,1000,u=>{fb(FB.add('memories',{t:cap,d:dd,ic:mic,img:u,by:S.me}))});S.h.m_t='';S.h.m_d='';S.addOpen=false;S.keep=1;draw();t.value=''});
@@ -481,6 +481,8 @@ S.nt.forEach(x=>add(x.ic||'📝',x.t,x.k==='list'?(x.items||[]).map(i=>i.n).join
 S.ct.forEach(x=>add(x.ic,x.n,x.r+' · '+x.p,'contacts','Contacts'));
 S.wl.forEach(x=>add(x.ic||WC[x.c],x.t,x.note,'wish','Wishlist'));
 S.ln.forEach(x=>add('💌',x.t,nm(x.f),'love','Love notes'));
+S.ev.forEach(x=>add(x.ic,x.t,[x.d,x.tm,x.pl].filter(Boolean).join(' · '),'calendar','Calendar'));
+S.xp.forEach(x=>add(x.ic,x.t,x.d,'expiry','Expiry'));
 S.mem.forEach(x=>add(x.ic,x.t,x.d,'memories','Memories'));
 if(!A.length)return '<div class="card"><p class="m">No results.</p></div>';
 return '<div class="card">'+A.slice(0,25).map(r=>'<div class="row" data-a="go" data-v="'+r.page+'" style="cursor:pointer">'+bdg(r.ic)+'<div class="g"><b>'+esc(r.t)+'</b><span class="m">'+esc(r.sub)+'</span></div><span class="pill" style="padding:3px 10px;font-size:11px;box-shadow:none;background:var(--ln)">'+r.sec+'</span></div>').join('')+'</div>'}
@@ -551,7 +553,7 @@ function tgYM(){const d=new Date(S.tg.d+'T00:00'),n=new Date();let y=n.getFullYe
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.tg){if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value||''))S.tg.d=e.target.value;savePrefs();saveCouple();S.keep=1;draw()}});
 let AFH='';const AF=h=>{AFH=h;return ''};
 const gpages=g=>{if(!g)return[];const o=S.po&&S.po[g.k];if(!o)return g.pages;const m={};g.pages.forEach(p=>m[p[0]]=p);const r=[];o.forEach(k=>{if(m[k]){r.push(m[k]);delete m[k]}});Object.keys(m).forEach(k=>r.push(m[k]));return r};
-function resetEdits(){S.xe=null;S.form=xform();S.be=null;S.bf=bform();if(S.te){S.te=null;S.h.tk_t='';S.h.tk_d='';S.h.tk_r=''}}
+function resetEdits(){S.xe=null;S.form=xform();S.be=null;S.bf=bform();clearGe();if(S.te){S.te=null;S.h.tk_t='';S.h.tk_d='';S.h.tk_r=''}}
 function taskForm(){const ed=S.te?S.tasks.find(t=>t.id===S.te):null,me=S.me,P=partner();
 return '<h2>'+(ed?'Edit task':'New task')+'</h2><div style="height:8px"></div>'+inp('tk_t','What needs doing?')+'<div style="height:8px"></div>'+sel('tk_w',[[me,nm(me)],[P,nm(P)]],me)+'<div class="m" style="margin:10px 0 4px">Due date</div><input data-h="tk_d" type="date" value="'+esc(S.h.tk_d||TDY())+'" style="margin:0"><div class="m" style="margin:10px 0 4px">Repeat</div>'+sel('tk_r',[['','No repeat'],['daily','Every day'],['weekly','Every week'],['monthly','Every month']],'')+'<button class="btn" style="width:100%;margin-top:10px" data-a="save">'+(ed?'Save changes':'Save')+'</button>'}
 const dsort=()=>(p,q)=>{const a=p[0][2],b=q[0][2];if(isISO(a)&&isISO(b))return b.localeCompare(a);if(isISO(a))return -1;if(isISO(b))return 1;return p[1]-q[1]};
@@ -614,19 +616,19 @@ else if(a==='wf'){S.wf=v;S.keep=1}
 else if(a==='gtick'){const x=S[b.dataset.k].find(q=>String(q.id)===v);if(x){if(COLMAP[b.dataset.k])fb(FB.upd(COLMAP[b.dataset.k],x.id,{done:x.done?0:1}));else x.done^=1}S.keep=1}
 else if(a==='gdel'){const kk=b.dataset.k;if(COLMAP[kk])fb(FB.del(COLMAP[kk],v));else S[kk]=S[kk].filter(q=>String(q.id)!==v);S.keep=1}
 else if(a==='rquick'){const cc=['Tissue','Dish soap'].includes(v)?'Household':'Kitchen';fb(FB.add('restock',{n:v,q:'1',c:cc,done:0,ic:itemIc(v,cc),by:S.me}));S.keep=1}
-else if(a==='radd'){const n=(S.h.r_n||'').trim();if(!n)return;const cc=S.h.r_c||'Kitchen';fb(FB.add('restock',{n:n,q:(S.h.r_q||'1').trim(),c:cc,done:0,ic:itemIc(n,cc),by:S.me}));S.h.r_n='';S.h.r_q='';S.keep=1}
-else if(a==='wadd'){const n=(S.h.w_t||'').trim();if(!n)return;const wc=S.h.w_c||'Travel';fb(FB.add('wishlist',{t:n,c:wc,note:(S.h.w_n||'').trim(),done:0,ic:autoIc(n,'wish',WC[wc]),by:S.me}));S.h.w_t='';S.h.w_n='';S.keep=1}
+else if(a==='radd'){const n=(S.h.r_n||'').trim();if(!n)return;const cc=S.h.r_c||'Kitchen';fb(fbAdd('restock',{n:n,q:(S.h.r_q||'1').trim(),c:cc,done:0,ic:itemIc(n,cc),by:S.me}));S.h.r_n='';S.h.r_q='';S.keep=1}
+else if(a==='wadd'){const n=(S.h.w_t||'').trim();if(!n)return;const wc=S.h.w_c||'Travel';fb(fbAdd('wishlist',{t:n,c:wc,note:(S.h.w_n||'').trim(),done:0,ic:autoIc(n,'wish',WC[wc]),by:S.me}));S.h.w_t='';S.h.w_n='';S.keep=1}
 else if(a==='cday'){S.cd=v;S.keep=1}
 else if(a==='cprev'||a==='cnext'){S.cm+=a==='cnext'?1:-1;if(S.cm<0){S.cm=11;S.cy--}if(S.cm>11){S.cm=0;S.cy++}S.keep=1}
 else if(a==='cyr'){S.h.c_y=S.h.c_y?'':'1';S.keep=1}
-else if(a==='cadd'){const t=(S.h.c_t||'').trim(),d=S.h.c_d||S.cd;if(!t||!d)return;S.ev.push({id:Date.now(),t:t,d:d,tm:S.h.c_tm||'',pl:(S.h.c_p||'').trim(),ic:S.h.c_i||evIc(t),y:S.h.c_y?1:0,cd:S.h.c_cd?1:0,rm:(S.h.c_r===''||S.h.c_r===undefined)?null:+S.h.c_r,rw:S.h.c_w||'both'});S.cy=+d.slice(0,4);S.cm=+d.slice(5,7)-1;S.cd=d;['c_t','c_d','c_tm','c_p','c_y','c_cd','c_i','c_r','c_w'].forEach(k=>S.h[k]='');S.keep=1}
+else if(a==='cadd'){const t=(S.h.c_t||'').trim(),d=S.h.c_d||S.cd;if(!t||!d)return;fb(fbAdd('events',{t:t,d:d,tm:S.h.c_tm||'',pl:(S.h.c_p||'').trim(),ic:S.h.c_i||evIc(t),y:S.h.c_y?1:0,cd:S.h.c_cd?1:0,rm:(S.h.c_r===''||S.h.c_r===undefined)?null:+S.h.c_r,rw:S.h.c_w||'both',by:S.me}));S.cy=+d.slice(0,4);S.cm=+d.slice(5,7)-1;S.cd=d;['c_t','c_d','c_tm','c_p','c_y','c_cd','c_i','c_r','c_w'].forEach(k=>S.h[k]='');S.keep=1}
 else if(a==='sadd'){const g=S.sg.find(q=>String(q.id)===v);if(!g)return;S.sgid=g.id;document.getElementById('sh').innerHTML='<div class="sheet"><div><h2 style="margin-bottom:12px">'+esc(g.n)+'</h2><input id="sa" type="number" inputmode="decimal" placeholder="Amount (RM)"><div class="r"><button class="btn o" data-a="close">Cancel</button><button class="btn" data-a="ssave">Save</button></div></div></div>';return}
 else if(a==='ssave'){const g=S.sg.find(q=>q.id===S.sgid),am=parseFloat(document.getElementById('sa').value);if(g&&am>0)fb(FB.inc('goals',g.id,'s',am));document.getElementById('sh').innerHTML='';S.keep=1}
-else if(a==='sgadd'){const n=(S.h.s_n||'').trim(),t=parseFloat(S.h.s_t);if(!n||!(t>0))return;fb(FB.add('goals',{n:n,t:t,s:0,d:(S.h.s_d||'').trim(),ic:autoIc(n,'goal'),by:S.me}));S.h.s_n='';S.h.s_t='';S.h.s_d='';S.keep=1}
-else if(a==='nadd'){const t=(S.h.n_t||'').trim(),tx=(S.h.n_b||'').trim();if(!t)return;fb(FB.add('notes',S.h.n_k==='list'?{by:S.me,t:t,ic:autoIc(t,'note',autoIc(tx,'note')),k:'list',pin:0,items:tx.split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>({n:x,d:0}))}:{by:S.me,t:t,ic:autoIc(t,'note',autoIc(tx,'note')),k:'note',pin:0,b:tx}));S.h.n_t='';S.h.n_b='';S.keep=1}
+else if(a==='sgadd'){const n=(S.h.s_n||'').trim(),t=parseFloat(S.h.s_t);if(!n||!(t>0))return;fb(fbAdd('goals',{n:n,t:t,s:0,d:(S.h.s_d||'').trim(),ic:autoIc(n,'goal'),by:S.me}));S.h.s_n='';S.h.s_t='';S.h.s_d='';S.keep=1}
+else if(a==='nadd'){const t=(S.h.n_t||'').trim(),tx=(S.h.n_b||'').trim();if(!t)return;fb(fbAdd('notes',S.h.n_k==='list'?{by:S.me,t:t,ic:autoIc(t,'note',autoIc(tx,'note')),k:'list',pin:0,items:tx.split(/\n|,/).map(x=>x.trim()).filter(Boolean).map(x=>({n:x,d:0}))}:{by:S.me,t:t,ic:autoIc(t,'note',autoIc(tx,'note')),k:'note',pin:0,b:tx}));S.h.n_t='';S.h.n_b='';S.keep=1}
 else if(a==='npin'){const x=S.nt.find(q=>String(q.id)===v);if(x)fb(FB.upd('notes',x.id,{pin:x.pin?0:1}));S.keep=1}
 else if(a==='ntick'){const x=S.nt.find(q=>String(q.id)===v),ix=+b.dataset.i;if(x&&x.items[ix]){const it2=x.items.map(o=>Object.assign({},o));it2[ix].d=it2[ix].d?0:1;fb(FB.upd('notes',x.id,{items:it2}))}S.keep=1}
-else if(a==='rcadd'){const n=(S.h.rc_n||'').trim();if(!n)return;if((S.h.rq_n||'').trim())addIng();fb(FB.add('recipes',{by:S.me,n:n,ic:autoIc(n,'recipe'),img:S.h.rc_img||null,cat:S.h.rc_c||'Dinner',fav:0,serv:parseInt(S.h.rc_v,10)||4,ing:S.rci.slice(),st:String(S.h.rc_s||'').split(/\n/).map(x=>x.trim()).filter(Boolean)}));S.rci=[];S.h.rc_n='';S.h.rc_s='';S.h.rc_img='';S.h.rc_v='';S.h.rc_open=0;S.keep=1}
+else if(a==='rcadd'){const n=(S.h.rc_n||'').trim();if(!n)return;if((S.h.rq_n||'').trim())addIng();fb(fbAdd('recipes',{by:S.me,n:n,ic:autoIc(n,'recipe'),img:S.h.rc_img||null,cat:S.h.rc_c||'Dinner',fav:0,serv:parseInt(S.h.rc_v,10)||4,ing:S.rci.slice(),st:String(S.h.rc_s||'').split(/\n/).map(x=>x.trim()).filter(Boolean)}));S.rci=[];S.h.rc_n='';S.h.rc_s='';S.h.rc_img='';S.h.rc_v='';S.h.rc_open=0;S.keep=1}
 else if(a==='rcfil'){S.rcf=v;S.keep=1}
 else if(a==='rcs'){S.rsort=v;S.keep=1}
 else if(a==='rnew'){S.h.rc_open=S.h.rc_open?0:1;S.keep=1}
@@ -636,13 +638,13 @@ else if(a==='rsvm'||a==='rsvp'){const r=S.rc.find(q=>String(q.id)===v);if(r){con
 else if(a==='rcing'){addIng();S.keep=1}
 else if(a==='rcrm'){S.rci.splice(+v,1);S.keep=1}
 else if(a==='rcstock'){const r=S.rc.find(q=>String(q.id)===v);if(!r)return;const fc=(S.rsv[r.id]||r.serv)/r.serv,have=S.rs.map(x=>x.n.toLowerCase());let add=0;r.ing.forEach(g=>{if(!have.includes(g.n.toLowerCase())){fb(FB.add('restock',{n:g.n,q:scaleQ(g.q,fc)||'1',c:'Kitchen',done:0,ic:itemIc(g.n,'Kitchen'),by:S.me}));have.push(g.n.toLowerCase());add++}});S.h.rcmsg=r.id+'|'+(add?add+' items added to Restock':'Nothing new to add');S.keep=1}
-else if(a==='mview'){const m=S.mem.find(q=>String(q.id)===v);if(!m)return;document.getElementById('sh').innerHTML='<div class="sheet"><div>'+(m.img?'<img src="'+m.img+'" alt="" style="width:100%;max-height:50vh;object-fit:contain;border-radius:16px">':'<div style="font-size:72px;text-align:center">'+m.ic+'</div>')+'<h2 style="margin:10px 0 12px">'+esc(m.t)+'</h2><div class="r"><button class="btn o" data-a="close">Close</button><button class="btn" style="background:#c0553f" data-a="mdel" data-v="'+m.id+'">Delete</button></div></div></div>';return}
+else if(a==='mview'){const m=S.mem.find(q=>String(q.id)===v);if(!m)return;document.getElementById('sh').innerHTML='<div class="sheet"><div>'+(m.img?'<img src="'+m.img+'" alt="" style="width:100%;max-height:50vh;object-fit:contain;border-radius:16px">':'<div style="font-size:72px;text-align:center">'+m.ic+'</div>')+'<h2 style="margin:10px 0 12px">'+esc(m.t)+'</h2><div class="r"><button class="btn o" data-a="close">Close</button><button class="btn o" data-a="medit" data-v="'+m.id+'">Edit</button><button class="btn" style="background:#c0553f" data-a="mdel" data-v="'+m.id+'">Delete</button></div></div></div>';return}
 else if(a==='mdel'){fb(FB.del('memories',v));document.getElementById('sh').innerHTML='';S.keep=1}
 else if(a==='nup'||a==='ndown'){const i2=+v,j2=a==='nup'?i2-1:i2+1;if(j2<0||j2>=S.nav.length)return;[S.nav[i2],S.nav[j2]]=[S.nav[j2],S.nav[i2]];savePrefs();S.keep=1}
 
 else if(a==='cic'){S.h.c_i=v;S.keep=1}
 else if(a==='ccd'){S.h.c_cd=S.h.c_cd?'':'1';S.keep=1}
-else if(a==='xadd2'){const t=(S.h.x_t||'').trim(),d=S.h.x_d;if(!t||!d)return;S.xp.push({id:Date.now(),t:t,d:d,r:S.h.x_r||'30',ic:icFor(t)});S.h.x_t='';S.h.x_d='';S.keep=1}
+else if(a==='xadd2'){const t=(S.h.x_t||'').trim(),d=S.h.x_d;if(!t||!d)return;fb(fbAdd('expiry',{t:t,d:d,r:S.h.x_r||'30',ic:icFor(t),by:S.me}));S.h.x_t='';S.h.x_d='';S.keep=1}
 else if(a==='chk'){S.chk=+v;S.keep=1}
 else if(a==='cht'){S.cht=v;S.keep=1}
 else if(a==='rwadd'){const p=(S.h.w2_p||'').trim(),c=parseInt(S.h.w2_c,10);if(!p||!(c>0))return;S.rwl.push({id:Date.now(),kid:S.chk,p:p,cost:c,ic:autoIc(p,'reward')});S.h.w2_p='';S.h.w2_c='';S.keep=1}
@@ -656,9 +658,9 @@ else if(a==='chreset'){S.bk[S.chk]+=S.ch.filter(c=>c.kid===S.chk&&c.done).reduce
 else if(a==='pkk'){S.pkk=+v;S.keep=1}
 else if(a==='pkadd'){const am=parseFloat(S.h.p_a);if(!(am>0))return;const nm=(S.h.p_n||'').trim()||(v==='1'?'Money added':'Spent');S.pt.unshift({id:Date.now(),kid:S.pkk,n:nm,a:v==='1'?am:-am,d:S.h.p_d||TDY(),ic:autoIc(nm,'pocket',v==='1'?'💰':'🛍️')});S.h.p_a='';S.h.p_n='';S.h.p_d='';S.keep=1}
 else if(a==='mpadd'){let add=0;const have=S.rs.map(x=>x.n.toLowerCase());Object.values(S.mp).forEach(tx=>{const r=S.rc.find(q=>q.n.toLowerCase()===String(tx).trim().toLowerCase());if(r)r.ing.forEach(g=>{const nm=g.n.toLowerCase();if(!have.includes(nm)){fb(FB.add('restock',{n:g.n,q:g.q||'1',c:'Kitchen',done:0,ic:itemIc(g.n,'Kitchen'),by:S.me}));have.push(nm);add++}})});S.h.mp_msg=add?add+' items added to Restock':'Nothing new to add';S.keep=1}
-else if(a==='ctadd'){const n=(S.h.t_n||'').trim();if(!n)return;fb(FB.add('contacts',{n:n,r:(S.h.t_r||'').trim(),p:(S.h.t_p||'').trim(),ic:autoIc(n+' '+(S.h.t_r||''),'contact'),by:S.me}));S.h.t_n='';S.h.t_r='';S.h.t_p='';S.keep=1}
+else if(a==='ctadd'){const n=(S.h.t_n||'').trim();if(!n)return;fb(fbAdd('contacts',{n:n,r:(S.h.t_r||'').trim(),p:(S.h.t_p||'').trim(),ic:autoIc(n+' '+(S.h.t_r||''),'contact'),by:S.me}));S.h.t_n='';S.h.t_r='';S.h.t_p='';S.keep=1}
 else if(a==='ctcopy'){const c=S.ct.find(q=>String(q.id)===v);try{navigator.clipboard.writeText(c.p)}catch(e){}b.textContent='Copied ✓';return}
-else if(a==='lnadd'){const t=(S.h.l_t||'').trim();if(!t)return;fb(FB.add('lovenotes',{f:S.h.l_f||S.me,t:t,d:TDY(),by:S.me}));S.h.l_t='';S.keep=1}
+else if(a==='lnadd'){const t=(S.h.l_t||'').trim();if(!t)return;fb(fbAdd('lovenotes',{f:S.h.l_f||S.me,t:t,d:TDY(),by:S.me}));S.h.l_t='';S.keep=1}
 else if(a==='ssel'){S.ssel[S.kid]=+v;S.h.sc_edit=0;S.keep=1}
 else if(a==='sopen'){S.h.sc_open=S.h.sc_open?0:1;S.keep=1}
 else if(a==='schadd'){const n=(S.h.sn_n||'').trim();if(!n)return;const k=K[S.kid];k.schools.push({id:Date.now(),name:n,type:S.h.sn_t||'Primary school',cls:'',teacher:'',items:[],files:[]});S.ssel[S.kid]=k.schools.length-1;S.h.sn_n='';S.h.sc_open=0;S.h.sk='rem';S.keep=1}
@@ -671,6 +673,17 @@ else if(a==='logout'){FB.signOut().then(()=>location.reload());return}
 else if(a==='tdel'){fb(FB.del('tasks',v));S.keep=1}
 else if(a==='tedit'){const t=S.tasks.find(q=>q.id===v);if(t){S.te=t.id;S.h.tk_t=t.t;S.h.tk_w=t.w;S.h.tk_d=t.due||TDY();S.h.tk_r=t.rep||'';S.addOpen=true}S.keep=1}
 else if(a==='namesave'){const x=S.h.nm1!==undefined?S.h.nm1:nm(S.me),y=S.h.nm2!==undefined?S.h.nm2:nm(partner());if(x.trim())fb(FB.set('profiles/'+S.me,{name:x.trim(),email:S.me}));if(y.trim())fb(FB.set('profiles/'+partner(),{name:y.trim(),email:partner()}));delete S.h.nm1;delete S.h.nm2;showToast('Saved');S.keep=1}
+else if(a==='send'){sendMsg();return}
+else if(a==='csearch'){S.csb=!S.csb;S.cq='';draw();return}
+else if(a==='pinlist'){const L=S.msgs.filter(m=>m.pin);document.getElementById('sh').innerHTML='<div class="sheet"><div><h2 style="margin-bottom:10px">Pinned</h2>'+L.map(m=>'<div class="row"><div class="g"><b>'+esc(m.t||'Photo')+'</b><span class="m">'+esc(nm(m.from))+'</span></div></div>').join('')+'<div class="r"><button class="btn o" data-a="close">Close</button></div></div></div>';return}
+else if(a==='msgm'){const m=S.msgs.find(q=>q.id===v);if(!m)return;S.mid=m.id;document.getElementById('sh').innerHTML='<div class="sheet"><div>'+(m.t?'<textarea id="mt" rows="3" style="width:100%;padding:12px 14px;border:1px solid var(--ln);border-radius:16px;background:var(--card);color:var(--tx);font:inherit;margin-bottom:10px">'+esc(m.t)+'</textarea><button class="btn" style="width:100%;margin-bottom:8px" data-a="msave">Save edit</button>':'')+'<div class="r"><button class="btn o" data-a="mpin">'+(m.pin?'Unpin':'Pin')+'</button><button class="btn" style="background:#c0553f" data-a="mdelm">Delete</button></div><button class="btn o" style="width:100%;margin-top:8px" data-a="close">Close</button></div></div>';return}
+else if(a==='msave'){const t=(document.getElementById('mt').value||'').trim();if(t)fb(FB.upd('messages',S.mid,{t:t,ed:1}));document.getElementById('sh').innerHTML='';return}
+else if(a==='mpin'){const m=S.msgs.find(q=>q.id===S.mid);if(m)fb(FB.upd('messages',m.id,{pin:m.pin?0:1}));document.getElementById('sh').innerHTML='';return}
+else if(a==='mdelm'){fb(FB.del('messages',S.mid));document.getElementById('sh').innerHTML='';return}
+else if(a==='msgimg'){const m=S.msgs.find(q=>q.id===v);if(!m||!m.img)return;document.getElementById('sh').innerHTML='<div class="sheet"><div><img src="'+m.img+'" alt="" style="width:100%;max-height:70vh;object-fit:contain;border-radius:16px"><div class="r" style="margin-top:12px"><button class="btn o" data-a="close">Close</button></div></div></div>';return}
+else if(a==='gedit'){const k=b.dataset.k,x=(S[k]||[]).find(q=>q.id===v);if(!x||!EDK[k])return;clearGe();gePrefill(k,x);S.ge={k:k,id:x.id};S.addOpen=true;S.keep=1}
+else if(a==='medit'){const m=S.mem.find(q=>q.id===v);if(!m)return;S.mid=m.id;document.getElementById('sh').innerHTML='<div class="sheet"><div><h2 style="margin-bottom:10px">Edit memory</h2><input id="me_t" value="'+esc(m.t)+'" style="margin-bottom:8px"><input id="me_d" type="date" value="'+esc(m.d)+'"><div class="r"><button class="btn o" data-a="close">Cancel</button><button class="btn" data-a="mesave">Save</button></div></div></div>';return}
+else if(a==='mesave'){const t=(document.getElementById('me_t').value||'').trim(),d=document.getElementById('me_d').value;if(t&&d)fb(FB.upd('memories',S.mid,{t:t,d:d}));document.getElementById('sh').innerHTML='';return}
 else if(a==='addopen'){S.addOpen=true;if(S.view==='k_school'&&!S.h.sk)S.h.sk='rem';S.keep=1}
 else if(a==='addclose'){S.addOpen=false;resetEdits();S.keep=1}
 else if(a==='addbg'){if(e.target!==b)return;S.addOpen=false;resetEdits();S.keep=1}
@@ -682,7 +695,7 @@ else if(a==='gpreset'){const g={liquid:[55,24],frost:[20,16],solid:[0,0]}[v];S.t
 else if(a==='setlang'){if(S.lang!==v){S.lang=v;try{localStorage.setItem('lang',v)}catch(e){}document.documentElement.lang=v;document.getElementById('lg').textContent='🌐 '+(v==='ms'?'EN':'BM')}}
 else if(a==='lang'){S.lang=S.lang==='en'?'ms':'en';try{localStorage.setItem('lang',S.lang)}catch(e){}document.getElementById('sh').innerHTML='';document.documentElement.lang=S.lang;document.getElementById('lg').textContent='🌐 '+(S.lang==='ms'?'EN':'BM')}
 else if(a==='ksave'){if(!ksave())return}
-else if(a==='send'){const x=document.getElementById('ci'),t=x.value.trim();if(!t)return;S.chat.push(['me',t,'9:20']);x.value=''}
+else if(a==='send'){sendMsg();return}
 S._pend=null;
 if(CLOSE.has(a))S.addOpen=false;
 draw()});
@@ -708,7 +721,7 @@ Object.assign(MS,{"Breakfast":"Sarapan","Snack":"Snek","Dessert":"Pencuci mulut"
 Object.assign(MS,{"+ Add new":"+ Tambah baharu","Reminder":"Peringatan","New school":"Sekolah baharu","Tab order":"Susunan tab","Reorder the tabs inside each section":"Susun semula tab dalam setiap bahagian"});
 Object.assign(MS,{'days married 💍':'hari berkahwin 💍','Our date':'Tarikh kita','Today':'Hari ini'});
 Object.assign(MS,{"Due date":"Tarikh akhir","Repeat":"Ulang","No repeat":"Tiada ulangan","Every week":"Setiap minggu","Every month":"Setiap bulan","Every day":"Setiap hari","Date":"Tarikh","Day":"Hari","Start time":"Masa mula","End time (optional)":"Masa tamat (pilihan)","Time (optional)":"Masa (pilihan)","Role":"Peranan","Hours (e.g. Mon–Fri 2–6 pm)":"Waktu (cth. Isn–Jum 2–6 petang)","Monthly fee (RM)":"Bayaran bulanan (RM)","Both":"Kedua-duanya","Tutor":"Tutor","Family":"Keluarga","Nothing yet. Tap + to add.":"Belum ada apa-apa. Tekan + untuk tambah.","Please fill in the required fields":"Sila isi ruangan yang diperlukan"});
-Object.assign(MS,{"Edit task":"Ubah tugasan","Set our date in Settings":"Tetapkan tarikh kita dalam Tetapan","Loading…":"Memuatkan…","No tasks yet. Tap + to add your first one.":"Belum ada tugasan. Tekan + untuk tambah yang pertama.","Nothing due today. Enjoy! 💛":"Tiada tugasan hari ini. Berehatlah! 💛","Our names":"Nama kita","Your name":"Nama anda","Partner’s name":"Nama pasangan","Save names":"Simpan nama","Sign out of this phone":"Log keluar dari telefon ini","Continue with Google":"Teruskan dengan Google","Sign out":"Log keluar","Saved":"Disimpan","Sign in with your Google account to open our app.":"Log masuk dengan akaun Google anda untuk membuka app kita.","Appearance settings are saved on this phone.":"Tetapan rupa disimpan pada telefon ini.","Save changes":"Simpan perubahan","Me":"Saya","Partner":"Pasangan","No bills yet. Tap + to add your first one.":"Belum ada bil. Tekan + untuk tambah yang pertama.","No savings goals yet. Tap + to add one.":"Belum ada matlamat simpanan. Tekan + untuk tambah.","Bills paid":"Bil dibayar","Photos are shrunk to keep the app fast.":"Gambar dikecilkan supaya app kekal laju."});
+Object.assign(MS,{"Edit task":"Ubah tugasan","Set our date in Settings":"Tetapkan tarikh kita dalam Tetapan","Loading…":"Memuatkan…","No tasks yet. Tap + to add your first one.":"Belum ada tugasan. Tekan + untuk tambah yang pertama.","Nothing due today. Enjoy! 💛":"Tiada tugasan hari ini. Berehatlah! 💛","Our names":"Nama kita","Your name":"Nama anda","Partner’s name":"Nama pasangan","Save names":"Simpan nama","Sign out of this phone":"Log keluar dari telefon ini","Continue with Google":"Teruskan dengan Google","Sign out":"Log keluar","Saved":"Disimpan","Sign in with your Google account to open our app.":"Log masuk dengan akaun Google anda untuk membuka app kita.","Appearance settings are saved on this phone.":"Tetapan rupa disimpan pada telefon ini.","Save changes":"Simpan perubahan","Me":"Saya","Partner":"Pasangan","No bills yet. Tap + to add your first one.":"Belum ada bil. Tekan + untuk tambah yang pertama.","No savings goals yet. Tap + to add one.":"Belum ada matlamat simpanan. Tekan + untuk tambah.","Bills paid":"Bil dibayar","Photos are shrunk to keep the app fast.":"Gambar dikecilkan supaya app kekal laju.","✏️ Editing":"✏️ Mengedit","Edit memory":"Ubah memori","Cancel":"Batal"});
 const RXX=[["^(\\w+)’s week$","Jadual $1"],["\\bClass\\b","Kelas"],["\\bTeacher\\b","Guru"],["\\bthis term\\b","penggal ini"],["\\bDue\\b","Bayar"],["\\bKindy\\b","Tadika"],["\\bBabysitter\\b","Pengasuh"],["\\bSchool transport\\b","Pengangkutan sekolah"],["\\bCarer\\b","Penjaga"],["\\bFor\\b","Untuk"],["\\/ month","/ bulan"],["\\bSoon\\b","Tak lama lagi"],["^New\\b","Baru"]];
 RXX.push(["\\bEnds\\b","Tamat"],["^Photo ·","Gambar ·"],["^Upload a photo or PDF of (\\w+)’s timetable\\.$","Muat naik gambar atau PDF jadual $1."]);
 RXX.push(["(\\d+) expenses?","$1 perbelanjaan"]);
@@ -729,13 +742,21 @@ document.documentElement.lang=S.lang;document.getElementById('lg').textContent='
 new MutationObserver(()=>{if(S.lang==='ms')tr(document.body)}).observe(document.body,{childList:true,subtree:true});
 loadPrefs();applyPrefs();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(S.mode==='auto')applyPrefs()});
 const ALLOWED=['nurizzna@gmail.com','adibmizmardaud@gmail.com'];
-Object.assign(S,{me:'',user:{name:'',photo:''},prof:{},tl:0,te:null});S.tasks=[];S.bills=[];S.exp=[];S.sg=[];S._syn={};S.rs=[];S.rc=[];S.nt=[];S.ct=[];S.wl=[];S.ln=[];S.mem=[];S.mp={};
+Object.assign(S,{me:'',user:{name:'',photo:''},prof:{},tl:0,te:null});S.tasks=[];S.bills=[];S.exp=[];S.sg=[];S._syn={};S.rs=[];S.rc=[];S.nt=[];S.ct=[];S.wl=[];S.ln=[];S.mem=[];S.mp={};S.ev=[];S.xp=[];S.msgs=[];S._rd={};
 
 const firstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
 function partner(){return ALLOWED.find(e=>e!==S.me)||ALLOWED[0]}
 function nm(e){const p=S.prof[e];return (p&&p.name)||(e===S.me?'Me':'Partner')}
 function avatar(e,i){const p=S.prof[e]||{},n=String(p.name||'?').trim(),ini=(n[0]||'?').toUpperCase();return p.photo?'<img class="av" referrerpolicy="no-referrer" src="'+esc(p.photo)+'" alt="" style="width:36px;height:36px;object-fit:cover;background:var(--ln)">':'<span class="av '+(i?'b':'a')+'">'+esc(ini)+'</span>'}
-const COLMAP={sg:'goals',rs:'restock',rc:'recipes',nt:'notes',ct:'contacts',wl:'wishlist',ln:'lovenotes'};
+
+const EDK={rs:1,wl:1,nt:1,ct:1,rc:1,ln:1,sg:1,ev:1,xp:1};
+const EXCL={restock:['done','by'],wishlist:['done','by'],notes:['pin','by'],contacts:['by'],recipes:['fav','by'],lovenotes:['f','by','d'],goals:['s','by'],events:['by'],expiry:['by']};
+const GEF={rs:['r_n','r_q','r_c'],wl:['w_t','w_c','w_n'],nt:['n_t','n_b','n_k'],ct:['t_n','t_r','t_p'],rc:['rc_n','rc_c','rc_v','rc_s','rc_img'],ln:['l_t'],sg:['s_n','s_t','s_d'],ev:['c_t','c_d','c_tm','c_p','c_y','c_cd','c_i','c_r','c_w'],xp:['x_t','x_d','x_r']};
+function clearGe(){if(!S.ge)return;const k=S.ge.k;(GEF[k]||[]).forEach(f=>S.h[f]='');if(k==='rc')S.rci=[];S.ge=null}
+function fbAdd(col,data){if(S.ge&&COLMAP[S.ge.k]===col){const id=S.ge.id,d=Object.assign({},data);(EXCL[col]||[]).forEach(k=>delete d[k]);if(col==='notes'&&d.items){const old=(S.nt.find(n=>n.id===id)||{}).items||[];d.items=d.items.map(it=>{const o=old.find(x=>x.n===it.n);return o?Object.assign({},it,{d:o.d}):it})}S.ge=null;return FB.upd(col,id,d)}return FB.add(col,data)}
+function gePrefill(k,x){const h=S.h;({rs:()=>{h.r_n=x.n;h.r_q=x.q;h.r_c=x.c},wl:()=>{h.w_t=x.t;h.w_c=x.c;h.w_n=x.note||''},nt:()=>{h.n_t=x.t;h.n_k=x.k;h.n_b=x.k==='list'?(x.items||[]).map(i=>i.n).join('\n'):(x.b||'')},ct:()=>{h.t_n=x.n;h.t_r=x.r;h.t_p=x.p},rc:()=>{h.rc_n=x.n;h.rc_c=x.cat||'Dinner';h.rc_v=String(x.serv||4);h.rc_s=(x.st||[]).join('\n');h.rc_img=x.img||'';S.rci=(x.ing||[]).map(g=>({n:g.n,q:g.q}))},ln:()=>{h.l_t=x.t},sg:()=>{h.s_n=x.n;h.s_t=String(x.t);h.s_d=x.d||''},ev:()=>{h.c_t=x.t;h.c_d=x.d;h.c_tm=x.tm||'';h.c_p=x.pl||'';h.c_y=x.y?'1':'';h.c_cd=x.cd?'1':'';h.c_i=x.ic||'';h.c_r=x.rm==null?'':String(x.rm);h.c_w=x.rw||'both'},xp:()=>{h.x_t=x.t;h.x_d=x.d;h.x_r=x.r||'30'}})[k]()}
+function editLabel(h){return S.ge?h.replace(/data-a="(radd|wadd|nadd|ctadd|lnadd|sgadd|cadd|xadd2|rcadd)">[^<]*</,'data-a="$1">Save changes<'):h}
+const COLMAP={sg:'goals',rs:'restock',rc:'recipes',nt:'notes',ct:'contacts',wl:'wishlist',ln:'lovenotes',ev:'events',xp:'expiry'};
 function saveMeals(){if(window.FB&&S.me)fb(FB.set('config/meals',{mp:S.mp}))}
 document.addEventListener('focusout',()=>{if(S._dirty){S._dirty=0;setTimeout(draw,60)}});
 const pkey=()=>'m'+TDY().slice(0,7).replace('-','');
@@ -748,7 +769,7 @@ function whoOpts(w){return [S.me,partner()].map(e=>'<option value="'+e+'"'+((w||
 function nextDue(t){const d=new Date(t.due+'T00:00');if(t.rep==='daily')d.setDate(d.getDate()+1);else if(t.rep==='weekly')d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function fb(p){if(p&&p.catch)p.catch(e=>showToast('Could not save: '+((e&&(e.code||e.message))||'error')));return p}
 function typingNow(){const a=document.activeElement;return !!(a&&a.tagName&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&(S.addOpen||(a.dataset&&a.dataset.mp)))}
-function redraw(){if(typingNow()){S._dirty=1;return}draw()}
+function redraw(){if(S.view==='chat'&&document.getElementById('ms')&&!S.addOpen){updateChat();return}if(typingNow()){S._dirty=1;return}draw()}
 function saveCouple(){if(window.FB&&S.me)fb(FB.set('config/couple',{tg:S.tg}))}
 function showLogin(msg,btn,out){const l=document.getElementById('login');l.style.display='flex';document.getElementById('lmsg').textContent=msg;const b=document.getElementById('lbtn');b.style.display=(btn||out)?'block':'none';b.textContent=out?'Sign out':'Continue with Google';b.dataset.a=out?'logout':'login'}
 function subscribeAll(){
@@ -764,13 +785,34 @@ FB.sub('contacts',l=>{S.ct=l;redraw()},e=>showToast('Could not load contacts: '+
 FB.sub('wishlist',l=>{S.wl=l;redraw()},e=>showToast('Could not load wishlist: '+(e.code||e.message)));
 FB.sub('lovenotes',l=>{S.ln=l;redraw()},e=>showToast('Could not load love notes: '+(e.code||e.message)));
 FB.sub('memories',l=>{S.mem=l;redraw()},e=>showToast('Could not load memories: '+(e.code||e.message)));
+FB.sub('events',l=>{S.ev=l;redraw()},e=>showToast('Could not load events: '+(e.code||e.message)));
+FB.sub('expiry',l=>{S.xp=l;redraw()},e=>showToast('Could not load expiry dates: '+(e.code||e.message)));
+FB.subRecent('messages',80,l=>{S.msgs=l;redraw()},e=>showToast('Could not load chat: '+(e.code||e.message)));
 FB.subDoc('config/meals',d=>{if(d&&d.mp)S.mp=d.mp;redraw()},e=>{});
 FB.subDoc('config/couple',d=>{if(d&&d.tg)S.tg=Object.assign({d:'',mode:'wedding'},d.tg);redraw()},e=>{});}
+
+function dayLabel(d){const t=new Date();t.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);const n=Math.round((t-x)/864e5);return n===0?'Today':n===1?'Yesterday':d.toLocaleDateString(locS(),{weekday:'short',day:'numeric',month:'short'})}
+function seenText(){const p=S.prof[partner()]||{},s=p.seen;if(!s)return '';if(Date.now()-s<240000)return 'online';const d=new Date(s);return 'last seen '+(dayLabel(d)==='Today'?'':dayLabel(d)+' ')+d.toLocaleTimeString(locS(),{hour:'numeric',minute:'2-digit'})}
+function pinBar(){const pin=S.msgs.filter(m=>m.pin);if(!pin.length||(S.cq||'').trim())return '';const l=pin[pin.length-1];return '<div class="m" data-a="pinlist" style="padding:6px 10px;margin-top:8px;border-radius:12px;background:var(--ln);cursor:pointer">📌 '+esc(l.t||'Photo')+(pin.length>1?' · +'+(pin.length-1):'')+'</div>'}
+function chatMsgs(){const me=S.me,pi=ALLOWED.indexOf(partner()),q=(S.cq||'').trim().toLowerCase();let L=S.msgs;if(q)L=L.filter(m=>(m.t||'').toLowerCase().includes(q));let last='',out='';
+L.forEach(m=>{const d=new Date(m.ts||Date.now()),dk=d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();if(dk!==last){last=dk;out+='<span class="day">'+dayLabel(d)+'</span>'}
+const mine=m.from===me,tm=d.toLocaleTimeString(locS(),{hour:'numeric',minute:'2-digit'}),tick=mine?(m['rb'+pi]?' ✓✓':' ✓'):'';
+out+='<div class="b'+(mine?' me':'')+'"'+(mine?' data-a="msgm" data-v="'+m.id+'"':'')+'>'+(m.pin?'<span style="font-size:11px">📌 </span>':'')+(m.img?'<img src="'+m.img+'" alt="" data-a="msgimg" data-v="'+m.id+'" style="max-width:100%;border-radius:14px;display:block;margin-bottom:4px">':'')+(m.t?'<span style="white-space:pre-wrap">'+esc(m.t)+'</span>':'')+'<small>'+(m.ed?'edited · ':'')+tm+tick+'</small></div>'});
+return out||'<span class="day">'+(q?'No results':'Say hi 💛')+'</span>'}
+function updateChat(){const ms=document.getElementById('ms');if(!ms)return;ms.innerHTML=chatMsgs();ms.scrollTop=ms.scrollHeight;const pb=document.getElementById('pinb');if(pb)pb.innerHTML=pinBar();const se=document.getElementById('seen');if(se)se.textContent=seenText();markRead()}
+function markRead(){if(!S.me||document.visibilityState==='hidden')return;const mi=ALLOWED.indexOf(S.me);S.msgs.forEach(m=>{if(m.from!==S.me&&!m['rb'+mi]&&!S._rd[m.id]){S._rd[m.id]=1;fb(FB.upd('messages',m.id,{['rb'+mi]:Date.now()}))}})}
+function sendMsg(){const x=document.getElementById('ci');if(!x)return;const t=(x.value||'').trim();if(!t)return;x.value='';fb(FB.add('messages',{from:S.me,t:t,ts:Date.now(),pin:0,['rb'+ALLOWED.indexOf(S.me)]:Date.now()}))}
+function heartbeat(){if(window.FB&&S.me)fb(FB.set('profiles/'+S.me,{seen:Date.now()}))}
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='ci'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='cq'){S.cq=e.target.value;const ms=document.getElementById('ms');if(ms)ms.innerHTML=chatMsgs()}});
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='cf'&&t.files&&t.files[0]){const f=t.files[0];t.value='';shrinkImg(f,900,u=>{fb(FB.add('messages',{from:S.me,t:'',img:u,ts:Date.now(),pin:0,['rb'+ALLOWED.indexOf(S.me)]:Date.now()}))})}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.me){heartbeat();if(S.view==='chat')markRead()}});
+setInterval(()=>{if(S.me&&document.visibilityState!=='hidden')heartbeat()},120000);
 function startApp(){if(S._started)return;S._started=1;
 if(!window.FB){showLogin('Could not load the sign-in service. Check your internet and reload.',false,false);return}
 FB.onAuth(u=>{if(!u){S.me='';showLogin('Sign in with your Google account to open our app.',true,false);return}
 const em=String(u.email||'').toLowerCase();if(!ALLOWED.includes(em)||u.emailVerified===false){showLogin('This app is private, and '+em+' is not allowed.',false,true);return}
-S.me=em;S.form.who=em;S.user={name:u.displayName||'',photo:u.photoURL||''};document.getElementById('login').style.display='none';subscribeAll();draw()})}
+S.me=em;S.form.who=em;setTimeout(heartbeat,500);S.user={name:u.displayName||'',photo:u.photoURL||''};document.getElementById('login').style.display='none';subscribeAll();draw()})}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 if(window.FB)startApp();else window.addEventListener('fb-ready',startApp);
 setTimeout(()=>{if(!window.FB&&!S._started)startApp()},6000);
@@ -778,7 +820,7 @@ draw();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,addDoc,updateDoc,deleteDoc,setDoc,serverTimestamp,increment,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,addDoc,updateDoc,deleteDoc,setDoc,serverTimestamp,increment,writeBatch,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBe1zIkmNGoi9ZvpjNyiovrsButYfDVPxU",authDomain:"the-two-of-us-1d35b.firebaseapp.com",projectId:"the-two-of-us-1d35b",storageBucket:"the-two-of-us-1d35b.firebasestorage.app",messagingSenderId:"634862688944",appId:"1:634862688944:web:159fbe8e7ee9a6b1b43975"});
 const auth=getAuth(app);
 const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
@@ -793,6 +835,7 @@ window.FB={
  add:(col,data)=>addDoc(collection(db,col),{...data,at:serverTimestamp()}),
  upd:(col,id,data)=>updateDoc(doc(db,col,id),data),
  del:(col,id)=>deleteDoc(doc(db,col,id)),
+ subRecent:(col,n,cb,err)=>onSnapshot(query(collection(db,col),orderBy('ts','desc'),limit(n)),s=>cb(s.docs.map(d=>({id:d.id,...d.data()})).reverse()),err),
  inc:(col,id,field,n)=>updateDoc(doc(db,col,id),{[field]:increment(n)}),
  billPay:(id,pm,px,on,eid,ed)=>{const b=writeBatch(db);b.update(doc(db,'bills',id),{[pm]:on,[px]:on});if(on)b.set(doc(db,'expenses',eid),{...ed,at:serverTimestamp()},{merge:true});else b.delete(doc(db,'expenses',eid));return b.commit()},
  billExp:(id,px,eid,ed)=>{const b=writeBatch(db);b.update(doc(db,'bills',id),{[px]:true});b.set(doc(db,'expenses',eid),{...ed,at:serverTimestamp()},{merge:true});return b.commit()},
